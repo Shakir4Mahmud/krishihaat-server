@@ -5,7 +5,7 @@ import { requireActiveCrop } from "../crop/crop.service.js";
 import { badRequest, forbidden, notFound } from "../../utils/ApiError.js";
 import { escapeRegex } from "../../utils/http.js";
 
-const SORT_OPTIONS = {
+export const SORT_OPTIONS = {
   "price-asc": { pricePerKg: 1 },
   "price-desc": { pricePerKg: -1 },
   "harvest-asc": { harvestDate: 1 },
