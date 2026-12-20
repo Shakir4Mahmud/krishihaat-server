@@ -1,0 +1,71 @@
+import { betterAuth } from "better-auth";
+import { mongodbAdapter } from "better-auth/adapters/mongodb";
+import { env } from "./env.js";
+import { getDb, getMongoClient } from "./db.js";
+
+let auth = null;
+
+/**
+ * BetterAuth is created only after the Mongo connection is ready because the
+ * adapter needs a live Db instance. The collection is explicitly named
+ * `users` so it doubles as our business user collection (no duplicate user
+ * collection is created).
+ */
+export function initAuth() {
+  if (auth) return auth;
+
+  const socialProviders = {};
+  if (env.googleClientId && env.googleClientSecret) {
+    socialProviders.google = {
+      clientId: env.googleClientId,
+      clientSecret: env.googleClientSecret,
+      prompt: "select_account",
+    };
+  }
+
+  auth = betterAuth({
+    appName: "KrishiHaat",
+    secret: env.betterAuthSecret,
+    baseURL: env.betterAuthUrl,
+    trustedOrigins: env.trustedOrigins,
+    database: mongodbAdapter(getDb(), {
+      client: getMongoClient(),
+      transaction: env.mongoTx,
+    }),
+    emailAndPassword: {
+      enabled: true,
+      minPasswordLength: 6,
+      maxPasswordLength: 128,
+      autoSignIn: true,
+    },
+    socialProviders,
+    user: {
+      modelName: "users",
+      additionalFields: {
+        role: { type: "string", defaultValue: "user", required: false, input: true },
+        phone: { type: "string", required: false, input: true },
+        district: { type: "string", required: false, input: true },
+        address: { type: "string", required: false, input: true },
+        farmName: { type: "string", required: false, input: true },
+        isVerified: { type: "boolean", defaultValue: false, required: false, input: false },
+      },
+    },
+    session: {
+      expiresIn: 60 * 60 * 24 * 7,
+      updateAge: 60 * 60 * 24,
+    },
+    advanced: {
+      defaultCookieAttributes: {
+        sameSite: env.cookieSameSite,
+        secure: env.cookieSecure,
+      },
+    },
+  });
+
+  return auth;
+}
+
+export function getAuth() {
+  if (!auth) throw new Error("Auth is not initialized");
+  return auth;
+}
