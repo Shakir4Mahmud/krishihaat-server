@@ -107,9 +107,21 @@ export const googleSignInUrl = asyncHandler(async (req, res) => {
     throw badRequest("Google sign-in is not configured yet");
   }
   const callbackURL = `${env.clientUrl}/auth/google/callback`;
-  const data = await getAuth().api.signInSocial({
+  // returnHeaders exposes BetterAuth's Set-Cookie (OAuth state + PKCE). The
+  // cookie must reach the browser before Google redirects back to
+  // /api/auth/callback/google, otherwise the callback fails with state_mismatch.
+  const { headers, response } = await getAuth().api.signInSocial({
     body: { provider: "google", callbackURL },
     headers: fromNodeHeaders(req.headers),
+    returnHeaders: true,
   });
-  sendData(res, { url: data.url || data.redirect }, "Google sign-in ready");
+  const setCookies =
+    typeof headers.getSetCookie === "function"
+      ? headers.getSetCookie()
+      : [headers.get("set-cookie")].filter(Boolean);
+  for (const cookie of setCookies) res.append("Set-Cookie", cookie);
+
+  // The client navigates here directly, so continue to Google in the browser:
+  // the state cookie is then set first-party on the API domain.
+  return res.redirect(302, response.url);
 });

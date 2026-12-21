@@ -59,6 +59,9 @@ export function initAuth() {
       expiresIn: 60 * 60 * 24 * 7,
       updateAge: 60 * 60 * 24,
     },
+    // Callback errors (state_mismatch, access_denied, ...) land on the friendly
+    // client page instead of a raw JSON 404 on the API domain.
+    onAPIError: { errorURL: `${env.clientUrl}/auth/google/callback` },
     advanced: {
       defaultCookieAttributes: {
         sameSite: env.cookieSameSite,
