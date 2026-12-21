@@ -35,7 +35,7 @@ export async function initPayment(order) {
     };
   }
 
-  const data = await postForm(`${base()}/gwprocess/v4/api.php`, {
+  const params = {
     store_id: env.ssl.storeId,
     store_passwd: env.ssl.storePassword,
     total_amount: Number(order.totalAmount).toFixed(2),
@@ -58,7 +58,24 @@ export async function initPayment(order) {
     product_name: order.batchTitle,
     product_category: order.cropName || "Agriculture",
     product_profile: "general",
-  });
+  };
+
+  let data;
+  try {
+    data = await postForm(`${base()}/gwprocess/v4/api.php`, params);
+  } catch (error) {
+    // Some hosting networks (e.g. Vercel egress) cannot reach the SSLCommerz
+    // sandbox at all. Keep the demo usable with the simulated checkout rather
+    // than failing the whole order; real gateway rejections still surface.
+    if (error?.statusCode) throw error;
+    console.warn(`[sslcommerz] gateway unreachable, using simulated checkout: ${error.message}`);
+    return {
+      simulated: true,
+      gatewayError: true,
+      GatewayPageURL: `${env.clientUrl}/payment/mock?tran_id=${encodeURIComponent(order.tranId)}`,
+      status: "SUCCESS",
+    };
+  }
 
   if (data.status !== "SUCCESS" || !data.GatewayPageURL) {
     throw new ApiError(502, data.failedreason || "Could not start SSLCommerz checkout");
