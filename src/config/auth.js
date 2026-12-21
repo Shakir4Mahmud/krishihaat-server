@@ -27,7 +27,12 @@ export function initAuth() {
     appName: "KrishiHaat",
     secret: env.betterAuthSecret,
     baseURL: env.betterAuthUrl,
-    trustedOrigins: env.trustedOrigins,
+    trustedOrigins: [
+      ...env.trustedOrigins,
+      // Vercel domains get unpredictable suffixes; CORS already trusts
+      // *.vercel.app, so keep BetterAuth aligned in production.
+      ...(env.nodeEnv === "production" ? ["https://*.vercel.app"] : []),
+    ],
     database: mongodbAdapter(getDb(), {
       client: getMongoClient(),
       transaction: env.mongoTx,
