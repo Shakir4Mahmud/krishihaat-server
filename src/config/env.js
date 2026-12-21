@@ -38,7 +38,11 @@ export const env = {
   googleClientId: process.env.GOOGLE_CLIENT_ID || "",
   googleClientSecret: process.env.GOOGLE_CLIENT_SECRET || "",
 
-  cookieSameSite: process.env.COOKIE_SAMESITE || (isProduction ? "none" : "lax"),
+  // The deployed client and API are separate sites (different Vercel
+  // projects), so production cookies must be SameSite=None + Secure to travel
+  // on cross-site requests. A stale env value must not silently downgrade them
+  // to Lax, which makes the browser drop the session cookie.
+  cookieSameSite: isProduction ? "none" : process.env.COOKIE_SAMESITE || "lax",
   cookieSecure: process.env.COOKIE_SECURE === "true" || isProduction,
 
   ssl: {
