@@ -5,6 +5,7 @@ import { toNodeHandler } from "better-auth/node";
 import { getAuth } from "./config/auth.js";
 import { allowedOrigins, env } from "./config/env.js";
 import { apiRouter } from "./routes/index.js";
+import { uploadRouter } from "./modules/upload/upload.routes.js";
 import {
   register,
   login,
@@ -42,6 +43,10 @@ export function createApp() {
 
   // All native BetterAuth endpoints: /sign-up/email, /sign-in/social, /get-session, ...
   app.all("/api/auth/*splat", toNodeHandler(getAuth()));
+
+  // Image uploads carry a compressed base64 photo, so they get a larger
+  // route-scoped JSON limit before the general 1 MB parser below.
+  app.use("/api/uploads", json({ limit: "8mb" }), uploadRouter);
 
   app.use(express.json({ limit: "1mb" }));
   app.use(express.urlencoded({ extended: true }));

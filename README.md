@@ -40,7 +40,7 @@ npm run dev
 | `npm run dev` | Watch mode via `node --watch src/server.js` |
 | `npm start` | Production-style start |
 | `npm run seed` | Seed demo data into MongoDB |
-| `npm test` | Node test runner (14 request/schema tests) |
+| `npm test` | Node test runner (19 request/schema/upload tests) |
 
 ## Environment variables
 
@@ -53,6 +53,7 @@ Copy `.env.example` to `.env`. Important values:
 - `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` — optional; blank disables Google OAuth.
 - `SSL_IS_LIVE`, `SSL_STORE_ID`, `SSL_STORE_PASSWORD`, `SSL_SUCCESS_URL`, `SSL_FAIL_URL`, `SSL_CANCEL_URL`, `SSL_IPN_URL` — SSLCommerz sandbox. Blank store credentials select the local mock checkout.
 - `GEMINI_API_KEY`, `GEMINI_MODEL` — server-only AI key; blank keeps the grounded fallback.
+- `IMGBB_API_KEY` — server-only ImgBB key for profile, crop and batch photo uploads; blank disables uploads with a clear 503 message while manual URLs still work.
 
 Never commit `.env`. Keep real keys out of source control.
 
@@ -70,6 +71,7 @@ All routes are prefixed with `/api`.
 - `POST /payment/checkout`, `GET/POST /payment/success`, `GET/POST /payment/fail`, `GET/POST /payment/cancel`, `POST /payment/ipn` — checkout and gateway callbacks.
 - `GET /payment/history` — buyer payment history.
 - `POST /ai/assistant`, `POST /ai/batch-description` — grounded AI replies and operator copy helper.
+- `POST /uploads/image` — signed-in ImgBB proxy for base64/data-URL photos (JPG/PNG/WebP/GIF, max 5 MB); returns the hosted URL.
 - `GET /admin/overview`, `GET /admin/users`, `PATCH /admin/users/:id/verify`, `GET /admin/batches`, `GET /admin/transactions` — operator verification and aggregation dashboards.
 
 Browse query parameters: `page` (1-based), `limit` (default 9), `search`, `crop`, `category`, `district`, `sort` (`newest`, `price-asc`, `price-desc`, `harvest-soon`).
@@ -87,6 +89,10 @@ On success, stock is only deducted when a conditional `Batch.findOneAndUpdate` m
 ## AI
 
 `src/modules/ai` calls Gemini only when `GEMINI_API_KEY` exists. Responses are constrained to actual catalog/batch data. With no key, a deterministic grounded fallback answers from the same collections, so the UI never depends on an external key during review.
+
+## Images
+
+Image uploads use ImgBB through `POST /api/uploads/image`. The route sits behind JWT and role middleware and has its own 8 MB JSON parser so compressed photos never hit the 1 MB default body limit. It verifies the real image signature from the decoded bytes before calling ImgBB and never exposes `IMGBB_API_KEY` to the browser. Portrait, crop, new-batch, and edit-batch forms use the shared `ImageUploadField`, which also accepts a direct URL or local `/images/...` path.
 
 ## Tests
 

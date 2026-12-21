@@ -53,6 +53,8 @@ export const env = {
 
   geminiKey: process.env.GEMINI_API_KEY || "",
   geminiModel: process.env.GEMINI_MODEL || "gemini-3.5-flash-lite",
+
+  imgbbKey: process.env.IMGBB_API_KEY || "",
 };
 
 export const allowedOrigins = [...new Set([env.clientUrl, ...env.trustedOrigins])];
