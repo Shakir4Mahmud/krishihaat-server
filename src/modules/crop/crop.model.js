@@ -21,6 +21,4 @@ const cropSchema = new mongoose.Schema(
   { collection: "crops", timestamps: true, versionKey: false },
 );
 
-cropSchema.index({ name: 1 }, { unique: true });
-
 export const Crop = mongoose.model("Crop", cropSchema);
