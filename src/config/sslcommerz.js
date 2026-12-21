@@ -2,7 +2,7 @@ import { env } from "./env.js";
 import { ApiError } from "../utils/ApiError.js";
 
 const base = () =>
-  env.ssl.isLive ? "https://sslcommerz.com" : "https://sandbox.sslcommerz.com";
+  env.ssl.isLive ? "https://securepay.sslcommerz.com" : "https://sandbox.sslcommerz.com";
 
 export const isLivePayment = env.ssl.isLive;
 export const hasLiveCredentials = Boolean(env.ssl.storeId && env.ssl.storePassword);
