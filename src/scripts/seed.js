@@ -19,14 +19,19 @@ const accounts = [
 ];
 
 const crops = [
-  ["Himsagar Mango", "Fruit", "May to July", "Sweet, fibreless mango from the Rajshahi belt.", "mango.svg"],
-  ["Khirsapati Lychee", "Fruit", "June to July", "Aromatic, juicy lychee picked at peak ripeness.", "lychee.svg"],
-  ["Chinigura Rice", "Rice & Grain", "November to January", "Fine aromatic rice, aged and carefully milled.", "rice.svg"],
-  ["Sundarbans Honey", "Honey & Dairy", "March to May", "Raw forest honey collected by registered beekeepers.", "honey.svg"],
-  ["Padma River Fish", "Fish", "August to October", "Freshwater catch from the Padma floodplains.", "fish.svg"],
-  ["BARI Tomato", "Vegetable", "December to March", "Firm, sun-ripened tomatoes from cooperative farms.", "tomato.svg"],
-  ["Cumilla Ginger", "Spice", "January to March", "Pungent, high-oil ginger from Cumilla fields.", "ginger.svg"],
-  ["Lalmonirhat Potato", "Vegetable", "February to April", "Sturdy local potato, ideal for everyday cooking.", "potato.svg"],
+  ["Himsagar Mango", "Fruit", "May to July", "Sweet, fibreless mango from the Rajshahi belt.", "products/mango.jpg"],
+  ["Khirsapati Lychee", "Fruit", "June to July", "Aromatic, juicy lychee picked at peak ripeness.", "products/lychee.jpg"],
+  ["Thai Guava", "Fruit", "June to August", "Crunchy pink-flesh guava, naturally sweet and rich in vitamin C.", "products/guava.jpg"],
+  ["Honey Queen Pineapple", "Fruit", "May to July", "Golden, low-acid pineapple from Tangail plots.", "products/pineapple.jpg"],
+  ["Chinigura Rice", "Rice & Grain", "November to January", "Fine aromatic rice, aged and carefully milled.", "products/rice.jpg"],
+  ["Sundarbans Honey", "Honey & Dairy", "March to May", "Raw forest honey collected by registered beekeepers.", "products/honey.jpg"],
+  ["Pabna Fresh Cow Milk", "Honey & Dairy", "Year-round", "Same-day collected cow milk from smallholder farms.", "products/milk.jpg"],
+  ["Padma River Fish", "Fish", "August to October", "Freshwater catch from the Padma floodplains.", "products/fish.jpg"],
+  ["BARI Tomato", "Vegetable", "December to March", "Firm, sun-ripened tomatoes from cooperative farms.", "products/tomato.jpg"],
+  ["Singnath Brinjal", "Vegetable", "Year-round", "Glossy purple brinjal, tender and mildly sweet.", "products/brinjal.jpg"],
+  ["Lalmonirhat Potato", "Vegetable", "February to April", "Sturdy local potato, ideal for everyday cooking.", "products/potato.jpg"],
+  ["Cumilla Ginger", "Spice", "January to March", "Pungent, high-oil ginger from Cumilla fields.", "products/ginger.jpg"],
+  ["Bogura Green Chilli", "Spice", "December to April", "Fresh green chillies with a sharp, clean heat.", "products/chilli.jpg"],
 ].map(([name, category, season, description, file]) => ({
   name, category, season, description, image: `/images/${file}`, isActive: true,
 }));
@@ -128,6 +133,18 @@ async function ensureBatches() {
     batchTemplate("Chinigura Rice", { operatorEmail: op1, district: "Naogaon", totalKg: 1000, availableKg: 600, pricePerKg: 92, status: "cancelled", harvestInDays: 5 }),
     batchTemplate("Sundarbans Honey", { operatorEmail: op2, district: "Khulna", totalKg: 500, availableKg: 180, pricePerKg: 390, harvestInDays: 33 }),
     batchTemplate("Padma River Fish", { operatorEmail: op2, district: "Faridpur", totalKg: 350, availableKg: 60, pricePerKg: 340, status: "dispatched", harvestInDays: -1 }),
+    batchTemplate("Thai Guava", { operatorEmail: op2, district: "Tangail", totalKg: 800, availableKg: 320, pricePerKg: 110, harvestInDays: 14 }),
+    batchTemplate("Thai Guava", { operatorEmail: op2, district: "Jashore", totalKg: 600, availableKg: 0, pricePerKg: 105, harvestInDays: 10 }),
+    batchTemplate("Honey Queen Pineapple", { operatorEmail: op1, district: "Tangail", totalKg: 700, availableKg: 280, pricePerKg: 140, harvestInDays: 16 }),
+    batchTemplate("Honey Queen Pineapple", { operatorEmail: op1, district: "Chapai Nawabganj", totalKg: 500, availableKg: 150, pricePerKg: 130, harvestInDays: 20 }),
+    batchTemplate("Singnath Brinjal", { operatorEmail: op2, district: "Gazipur", totalKg: 900, availableKg: 340, pricePerKg: 55, harvestInDays: 8 }),
+    batchTemplate("Singnath Brinjal", { operatorEmail: op1, district: "Natore", totalKg: 700, availableKg: 0, pricePerKg: 52, status: "delivered", harvestInDays: -7 }),
+    batchTemplate("Bogura Green Chilli", { operatorEmail: op1, district: "Bogra", totalKg: 400, availableKg: 180, pricePerKg: 180, minOrderKg: 2, harvestInDays: 11 }),
+    batchTemplate("Bogura Green Chilli", { operatorEmail: op1, district: "Rangpur", totalKg: 300, availableKg: 90, pricePerKg: 165, minOrderKg: 2, harvestInDays: 19 }),
+    batchTemplate("Pabna Fresh Cow Milk", { operatorEmail: op2, district: "Pabna", totalKg: 500, availableKg: 220, pricePerKg: 85, harvestInDays: 3 }),
+    batchTemplate("Pabna Fresh Cow Milk", { operatorEmail: op2, district: "Sirajganj", totalKg: 650, availableKg: 410, pricePerKg: 80, harvestInDays: 5 }),
+    batchTemplate("BARI Tomato", { operatorEmail: op2, district: "Gazipur", totalKg: 1000, availableKg: 520, pricePerKg: 48, harvestInDays: 7 }),
+    batchTemplate("Lalmonirhat Potato", { operatorEmail: op1, district: "Rangpur", totalKg: 2000, availableKg: 1150, pricePerKg: 40, harvestInDays: 21 }),
   ];
 
   const saved = [];
@@ -140,7 +157,24 @@ async function ensureBatches() {
       title: `${template.title} #${index + 1}`,
     };
     const existing = await Batch.findOne({ title: batch.title });
-    saved.push(existing || (await Batch.create(batch)));
+    if (existing) {
+      // Keep demo photos current when re-seeding (e.g. the SVG -> real photo swap).
+      if (existing.image !== batch.image || String(existing.cropId) !== String(batch.cropId)) {
+        await Batch.updateOne(
+          { _id: existing._id },
+          { $set: { image: batch.image, cropId: batch.cropId } },
+        );
+        existing.image = batch.image;
+      }
+      saved.push(existing);
+    } else {
+      saved.push(await Batch.create(batch));
+    }
+  }
+
+  // Backfill order thumbnails so history pages show the same photo as the batch card.
+  for (const batch of saved) {
+    await Order.updateMany({ batchId: batch._id }, { $set: { image: batch.image } });
   }
   return saved;
 }
@@ -159,6 +193,14 @@ async function ensureOrdersAndPayments(batches) {
     { batchIndex: 8, kg: 25, status: "delivered", paymentStatus: "paid", days: 20 },
     { batchIndex: 11, kg: 8, status: "dispatched", paymentStatus: "paid", days: 6 },
     { batchIndex: 1, kg: 12, status: "failed", paymentStatus: "unpaid", days: 2 },
+    { batchIndex: 12, kg: 15, status: "confirmed", paymentStatus: "paid", days: 1 },
+    { batchIndex: 14, kg: 20, status: "confirmed", paymentStatus: "paid", days: 2 },
+    { batchIndex: 16, kg: 10, status: "confirmed", paymentStatus: "paid", days: 3 },
+    { batchIndex: 18, kg: 8, status: "confirmed", paymentStatus: "paid", days: 1 },
+    { batchIndex: 20, kg: 5, status: "confirmed", paymentStatus: "paid", days: 1 },
+    { batchIndex: 22, kg: 25, status: "confirmed", paymentStatus: "paid", days: 2 },
+    { batchIndex: 17, kg: 12, status: "delivered", paymentStatus: "paid", days: 15 },
+    { batchIndex: 13, kg: 10, status: "failed", paymentStatus: "unpaid", days: 1 },
   ];
 
   for (const [index, scenario] of paidScenarios.entries()) {
