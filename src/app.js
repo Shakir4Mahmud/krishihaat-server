@@ -42,7 +42,7 @@ export function createApp() {
   app.get("/api/auth/google", googleSignInUrl);
 
   // All native BetterAuth endpoints: /sign-up/email, /sign-in/social, /get-session, ...
-  app.all("/api/auth/*splat", toNodeHandler(getAuth()));
+  app.all("/api/auth/*", toNodeHandler(getAuth()));
 
   // Image uploads carry a compressed base64 photo, so they get a larger
   // route-scoped JSON limit before the general 1 MB parser below.
