@@ -31,7 +31,7 @@ export const adminStats = asyncHandler(async (_req, res) => {
 function redirectResult(res, result, tranId) {
   const query = `?tran_id=${encodeURIComponent(tranId || "")}&result=${result}`;
   if (result === "confirmed" || result === "refund_pending" || result === "already_confirmed") {
-    return res.redirect(303, CLIENT(`/payment/success${query}`));
+    return res.redirect(303, CLIENT("/dashboard/user/orders"));
   }
   if (result === "cancelled") return res.redirect(303, CLIENT(`/payment/cancel${query}`));
   return res.redirect(303, CLIENT(`/payment/fail${query}`));
