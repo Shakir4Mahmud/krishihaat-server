@@ -55,6 +55,18 @@ export function initAuth() {
         isVerified: { type: "boolean", defaultValue: false, required: false, input: false },
       },
     },
+    databaseHooks: {
+      user: {
+        create: {
+          before: async (user) => {
+            // Never trust the client for the role: only "user" or "operator" are
+            // allowed, and anything else (including "admin") becomes "user".
+            const role = user.role === "operator" ? "operator" : "user";
+            return { data: { ...user, role, isVerified: false } };
+          },
+        },
+      },
+    },
     session: {
       expiresIn: 60 * 60 * 24 * 7,
       updateAge: 60 * 60 * 24,
