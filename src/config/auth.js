@@ -29,9 +29,7 @@ export function initAuth() {
     baseURL: env.betterAuthUrl,
     trustedOrigins: [
       ...env.trustedOrigins,
-      // Vercel domains get unpredictable suffixes; CORS already trusts
-      // *.vercel.app, so keep BetterAuth aligned in production.
-      ...(env.nodeEnv === "production" ? ["https://*.vercel.app"] : []),
+      env.clientUrl,
     ],
     database: mongodbAdapter(getDb(), {
       client: getMongoClient(),
@@ -63,6 +61,15 @@ export function initAuth() {
             // allowed, and anything else (including "admin") becomes "user".
             const role = user.role === "operator" ? "operator" : "user";
             return { data: { ...user, role, isVerified: false } };
+          },
+        },
+        update: {
+          // Nobody can change their own role after registration.
+          before: async (data) => {
+            if (data.role !== undefined) {
+              return false;
+            }
+            return { data };
           },
         },
       },

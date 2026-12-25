@@ -17,7 +17,7 @@ import { errorHandler, notFoundHandler } from "./middleware/errorHandler.js";
 
 const corsOptions = {
   origin(origin, callback) {
-    if (!origin || allowedOrigins.includes(origin) || /\.vercel\.app$/.test(origin)) {
+    if (!origin || allowedOrigins.includes(origin)) {
       return callback(null, true);
     }
     return callback(new Error(`Origin ${origin} is not allowed by CORS`));
@@ -31,7 +31,24 @@ export function createApp() {
   const app = express();
   app.set("trust proxy", 1);
   app.disable("x-powered-by");
-  app.use(cors(corsOptions));
+  // SSLCommerz sends data to these paths, so CORS check is skipped for them
+  const paymentPaths = [
+    "/api/payment/success",
+    "/api/payment/fail",
+    "/api/payment/cancel",
+    "/api/payment/ipn",
+  ];
+  const normalCors = cors(corsOptions);
+
+  app.use((req, res, next) => {
+    const isPaymentPath = paymentPaths.includes(req.path);
+
+    if (isPaymentPath) {
+      return next();
+    }
+
+    return normalCors(req, res, next);
+  });
 
   // Our JWT handoff routes are registered first. Only register/login need a
   // body parser; keeping it scoped lets BetterAuth read its own raw body.

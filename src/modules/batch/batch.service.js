@@ -196,7 +196,7 @@ export async function getBatchOrders(id, email) {
   const [orders, summary] = await Promise.all([
     Order.find({ batchId: batch._id }).sort({ createdAt: -1 }).lean(),
     Order.aggregate([
-      { $match: { batchId: batch._id } },
+      { $match: { batchId: batch._id, paymentStatus: "paid" } },
       {
         $group: {
           _id: null,

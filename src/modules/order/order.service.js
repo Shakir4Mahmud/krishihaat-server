@@ -136,9 +136,23 @@ export async function handlePaymentSuccess(body) {
     amount: order.totalAmount,
   });
 
-  if (validation.status !== "VALID") {
+  // Could not reach SSLCommerz. Keep the order pending, do not mark it failed.
+  if (validation.status === "UNKNOWN") {
+    return { result: "pending", tranId, order };
+  }
+
+  if (validation.status === "FAILED") {
     await markFailed(order, "FAILED", valId, body.card_type);
     return { result: "invalid", tranId, order };
+  }
+
+  // Success and IPN can arrive together. Only one of them may continue.
+  const claimed = await Order.findOneAndUpdate(
+    { _id: order._id, paymentStatus: "unpaid" },
+    { $set: { paymentStatus: "paid" } },
+  );
+  if (!claimed) {
+    return { result: "already_confirmed", tranId, order };
   }
 
   const updated = await Batch.findOneAndUpdate(
@@ -188,8 +202,12 @@ export async function handlePaymentSuccess(body) {
 }
 
 async function markFailed(order, status, valId = "", cardType = "") {
-  if (order.status === "confirmed" || order.paymentStatus === "paid") return;
-  await Order.updateOne({ _id: order._id }, { $set: { status: "failed", paymentStatus: "unpaid" } });
+  // only an unpaid order can be marked as failed
+  const result = await Order.updateOne(
+    { _id: order._id, paymentStatus: "unpaid" },
+    { $set: { status: "failed" } },
+  );
+  if (result.matchedCount === 0) return;
   await Payment.create({
     orderId: order._id,
     batchId: order.batchId,

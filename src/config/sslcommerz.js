@@ -64,17 +64,8 @@ export async function initPayment(order) {
   try {
     data = await postForm(`${base()}/gwprocess/v4/api.php`, params);
   } catch (error) {
-    // Some hosting networks (e.g. Vercel egress) cannot reach the SSLCommerz
-    // sandbox at all. Keep the demo usable with the simulated checkout rather
-    // than failing the whole order; real gateway rejections still surface.
-    if (error?.statusCode) throw error;
-    console.warn(`[sslcommerz] gateway unreachable, using simulated checkout: ${error.message}`);
-    return {
-      simulated: true,
-      gatewayError: true,
-      GatewayPageURL: `${env.clientUrl}/payment/mock?tran_id=${encodeURIComponent(order.tranId)}`,
-      status: "SUCCESS",
-    };
+    console.error("[sslcommerz] could not start payment:", error.message);
+    throw new ApiError(502, "Payment gateway is not reachable. Please try again.");
   }
 
   if (data.status !== "SUCCESS" || !data.GatewayPageURL) {
@@ -89,14 +80,30 @@ export async function validatePayment({ valId, tranId, amount }) {
   }
   if (!valId) return { status: "FAILED" };
 
-  const data = await postForm(`${base()}/validator/api/validationserverAPI.php`, {
+  const query = new URLSearchParams({
     val_id: valId,
     store_id: env.ssl.storeId,
     store_passwd: env.ssl.storePassword,
     format: "json",
   });
+  const url = `${base()}/validator/api/validationserverAPI.php?${query}`;
 
-  if (data.status !== "VALID") return { status: "FAILED" };
+  // try 3 times, because the sandbox is sometimes slow
+  let data = null;
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      const response = await fetch(url, { signal: AbortSignal.timeout(8000) });
+      data = await response.json();
+      break;
+    } catch (error) {
+      console.error(`[sslcommerz] validation attempt ${attempt} failed:`, error.message);
+    }
+  }
+
+  if (!data) return { status: "UNKNOWN" };
+
+  // VALIDATED means this payment was already checked once. It is still paid.
+  if (data.status !== "VALID" && data.status !== "VALIDATED") return { status: "FAILED" };
 
   const gatewayAmount = Number(data.amount);
   const expectedAmount = Number(amount);
